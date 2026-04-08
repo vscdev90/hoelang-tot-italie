@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hoelang tot Italië?</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@300;400&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --sky-top: #1a6fc4;
+      --sky-mid: #4fa3e8;
+      --sky-bot: #f9c74f;
+      --sea:     #1b7fbf;
+      --sand:    #f4d58d;
+      --green:   #009246;
+      --white:   #ffffff;
+      --red:     #ce2b37;
+    }
+
+    body {
+      font-family: 'Lato', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 55%, var(--sky-bot) 75%, var(--sand) 100%);
+      position: relative;
+    }
+
+    /* ── SUN ── */
+    .sun {
+      position: fixed;
+      top: 48px;
+      right: 80px;
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff7a1 0%, #ffd700 50%, #ff9f00 100%);
+      box-shadow: 0 0 60px 20px rgba(255,200,0,.55);
+      animation: pulse 3s ease-in-out infinite;
+      z-index: 10;
+    }
+    .sun::before {
+      content: '';
+      position: absolute;
+      inset: -28px;
+      border-radius: 50%;
+      background: transparent;
+      box-shadow:
+        0 -44px 0 6px rgba(255,215,0,.35),
+        0  44px 0 6px rgba(255,215,0,.35),
+       -44px 0  0 6px rgba(255,215,0,.35),
+        44px 0  0 6px rgba(255,215,0,.35),
+       -31px -31px 0 6px rgba(255,215,0,.25),
+        31px -31px 0 6px rgba(255,215,0,.25),
+       -31px  31px 0 6px rgba(255,215,0,.25),
+        31px  31px 0 6px rgba(255,215,0,.25);
+      animation: spin 12s linear infinite;
+    }
+    @keyframes pulse {
+      0%,100% { box-shadow: 0 0 60px 20px rgba(255,200,0,.55); }
+      50%      { box-shadow: 0 0 90px 35px rgba(255,200,0,.7); }
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── CLOUDS ── */
+    .cloud {
+      position: fixed;
+      background: rgba(255,255,255,.82);
+      border-radius: 50px;
+      animation: drift linear infinite;
+    }
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: rgba(255,255,255,.82);
+      border-radius: 50%;
+    }
+    .c1 { width:120px; height:38px; top:12%; left:-150px; animation-duration:28s; animation-delay:0s; }
+    .c1::before { width:60px; height:60px; top:-30px; left:15px; }
+    .c1::after  { width:45px; height:45px; top:-20px; left:55px; }
+    .c2 { width:90px; height:28px; top:22%; left:-110px; animation-duration:38s; animation-delay:-12s; }
+    .c2::before { width:45px; height:45px; top:-22px; left:10px; }
+    .c2::after  { width:34px; height:34px; top:-14px; left:42px; }
+    .c3 { width:160px; height:44px; top:8%;  left:-200px; animation-duration:50s; animation-delay:-7s; }
+    .c3::before { width:70px; height:70px; top:-35px; left:20px; }
+    .c3::after  { width:55px; height:55px; top:-25px; left:80px; }
+    @keyframes drift { to { left: 110vw; } }
+
+    /* ── SEA ── */
+    .sea {
+      position: fixed;
+      bottom: 130px;
+      left: 0; right: 0;
+      height: 120px;
+      background: linear-gradient(180deg, #3ab5e6 0%, #1b7fbf 60%, #155e8a 100%);
+      overflow: hidden;
+    }
+    .wave {
+      position: absolute;
+      width: 200%;
+      height: 60px;
+      top: 0;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 60'%3E%3Cpath d='M0 30 Q100 0 200 30 Q300 60 400 30 Q500 0 600 30 Q700 60 800 30 L800 60 L0 60Z' fill='rgba(255,255,255,0.22)'/%3E%3C/svg%3E") repeat-x;
+      background-size: 800px 60px;
+      animation: wave-move 5s linear infinite;
+    }
+    .wave2 {
+      top: 15px;
+      opacity: .6;
+      animation: wave-move 8s linear infinite reverse;
+    }
+    @keyframes wave-move { to { transform: translateX(-50%); } }
+
+    /* ── SAND ── */
+    .sand {
+      position: fixed;
+      bottom: 0;
+      left: 0; right: 0;
+      height: 135px;
+      background: linear-gradient(180deg, #f4d58d 0%, #e8c06a 100%);
+      border-radius: 60% 60% 0 0 / 30px 30px 0 0;
+    }
+
+    /* ── SKYLINE SILHOUETTE (Colosseum-ish) ── */
+    .skyline {
+      position: fixed;
+      bottom: 125px;
+      left: 0; right: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 0;
+      height: 80px;
+      pointer-events: none;
+    }
+    .skyline svg {
+      fill: rgba(15, 45, 90, 0.35);
+      flex-shrink: 0;
+    }
+
+    /* ── UMBRELLA ── */
+    .umbrella {
+      position: fixed;
+      bottom: 108px;
+      left: 60px;
+    }
+    .umbrella svg { filter: drop-shadow(2px 4px 6px rgba(0,0,0,.2)); }
+
+    /* ── FLAG STRIPE ACCENTS ── */
+    .flag-stripe {
+      position: fixed;
+      top: 0;
+      left: 0; right: 0;
+      height: 6px;
+      background: linear-gradient(90deg,
+        var(--green) 0% 33.3%,
+        var(--white) 33.3% 66.6%,
+        var(--red)   66.6% 100%
+      );
+      z-index: 100;
+    }
+
+    /* ── CARD ── */
+    .card {
+      position: relative;
+      z-index: 20;
+      max-width: 540px;
+      margin: 0 auto;
+      padding-top: 60px;
+      text-align: center;
+    }
+    .card-inner {
+      background: rgba(255,255,255,.18);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,.4);
+      border-radius: 24px;
+      padding: 40px 36px 44px;
+      box-shadow: 0 12px 40px rgba(0,0,0,.18);
+    }
+    .subtitle {
+      font-family: 'Lato', sans-serif;
+      font-weight: 300;
+      font-size: 1rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.9);
+      margin-bottom: 6px;
+    }
+    .title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.4rem;
+      color: #fff;
+      text-shadow: 0 2px 12px rgba(0,0,0,.25);
+      margin-bottom: 32px;
+      line-height: 1.2;
+    }
+    .title span {
+      color: #ffd700;
+    }
+
+    /* ── COUNTDOWN BOXES ── */
+    .countdown {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .box {
+      background: rgba(255,255,255,.22);
+      border: 1px solid rgba(255,255,255,.5);
+      border-radius: 16px;
+      padding: 18px 20px 14px;
+      min-width: 90px;
+      position: relative;
+      transition: transform .2s;
+    }
+    .box:hover { transform: translateY(-4px); }
+    .box-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 3.2rem;
+      color: #fff;
+      line-height: 1;
+      text-shadow: 0 2px 8px rgba(0,0,0,.3);
+    }
+    .box-label {
+      font-size: .72rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.8);
+      margin-top: 6px;
+    }
+
+    /* ── DESTINATION ── */
+    .destination {
+      font-family: 'Lato', sans-serif;
+      font-size: 1.05rem;
+      color: rgba(255,255,255,.9);
+      letter-spacing: 1px;
+    }
+    .destination strong {
+      color: #ffd700;
+      font-weight: 700;
+    }
+
+    /* ── EMOJI DECO ── */
+    .deco {
+      font-size: 1.5rem;
+      margin: 18px 0 0;
+      letter-spacing: 6px;
+      animation: bob 2s ease-in-out infinite;
+    }
+    @keyframes bob {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-5px); }
+    }
+
+    /* ── DAYS LEFT BAR ── */
+    .progress-wrap {
+      margin: 22px 0 0;
+    }
+    .progress-track {
+      background: rgba(255,255,255,.2);
+      border-radius: 99px;
+      height: 10px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--green), #ffd700, var(--red));
+      transition: width 1.2s ease;
+    }
+    .progress-label {
+      font-size: .78rem;
+      color: rgba(255,255,255,.75);
+      margin-top: 6px;
+      letter-spacing: 1px;
+    }
+
+    /* ── PIZZA FLOATERS ── */
+    .floater {
+      position: fixed;
+      font-size: 2rem;
+      animation: floatUp linear infinite;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+    @keyframes floatUp {
+      0%   { opacity: 0; transform: translateY(0) rotate(0deg); }
+      10%  { opacity: .9; }
+      90%  { opacity: .9; }
+      100% { opacity: 0; transform: translateY(-80vh) rotate(360deg); }
+    }
+
+    @media (max-width: 520px) {
+      .card { padding-top: 40px; }
+      .card-inner { padding: 28px 18px 32px; }
+      .title { font-size: 1.7rem; }
+      .box-number { font-size: 2.4rem; }
+      .sun { width: 70px; height: 70px; top: 30px; right: 30px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Italian flag stripe -->
+  <div class="flag-stripe"></div>
+
+  <!-- Sun -->
+  <div class="sun"></div>
+
+  <!-- Clouds -->
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="cloud c3"></div>
+
+  <!-- Skyline (Colosseum silhouette) -->
+  <div class="skyline">
+    <svg width="700" height="80" viewBox="0 0 700 80" xmlns="http://www.w3.org/2000/svg">
+      <!-- Colosseum-like arches -->
+      <rect x="0"   y="50" width="700" height="30"/>
+      <rect x="50"  y="30" width="8"   height="50"/>
+      <rect x="70"  y="30" width="8"   height="50"/>
+      <path d="M50 30 Q58 10 70 30Z"/>
+      <rect x="90"  y="30" width="8"   height="50"/>
+      <path d="M70 30 Q78 10 90 30Z"/>
+      <rect x="110" y="30" width="8"   height="50"/>
+      <path d="M90 30 Q98 10 110 30Z"/>
+      <rect x="130" y="30" width="8"   height="50"/>
+      <path d="M110 30 Q118 10 130 30Z"/>
+      <rect x="150" y="30" width="8"   height="50"/>
+      <path d="M130 30 Q138 10 150 30Z"/>
+      <rect x="170" y="30" width="8"   height="50"/>
+      <path d="M150 30 Q158 10 170 30Z"/>
+      <rect x="190" y="30" width="8"   height="50"/>
+      <path d="M170 30 Q178 10 190 30Z"/>
+      <rect x="210" y="30" width="8"   height="50"/>
+      <path d="M190 30 Q198 10 210 30Z"/>
+      <!-- Cypress trees -->
+      <ellipse cx="280" cy="25" rx="12" ry="30"/>
+      <rect x="277" y="50" width="6" height="30"/>
+      <ellipse cx="310" cy="20" rx="10" ry="25"/>
+      <rect x="307" y="44" width="6" height="36"/>
+      <!-- Bell tower -->
+      <rect x="370" y="5"  width="40" height="75"/>
+      <rect x="360" y="0"  width="60" height="10"/>
+      <rect x="375" y="20" width="10" height="18"/>
+      <rect x="395" y="20" width="10" height="18"/>
+      <rect x="375" y="45" width="10" height="18"/>
+      <rect x="395" y="45" width="10" height="18"/>
+      <!-- More arches right -->
+      <rect x="450" y="35" width="8"   height="45"/>
+      <rect x="470" y="35" width="8"   height="45"/>
+      <path d="M450 35 Q458 15 470 35Z"/>
+      <rect x="490" y="35" width="8"   height="45"/>
+      <path d="M470 35 Q478 15 490 35Z"/>
+      <rect x="510" y="35" width="8"   height="45"/>
+      <path d="M490 35 Q498 15 510 35Z"/>
+      <rect x="530" y="35" width="8"   height="45"/>
+      <path d="M510 35 Q518 15 530 35Z"/>
+      <rect x="550" y="35" width="8"   height="45"/>
+      <path d="M530 35 Q538 15 550 35Z"/>
+      <!-- Dome -->
+      <ellipse cx="620" cy="40" rx="45" ry="20"/>
+      <rect x="575" y="40" width="90" height="40"/>
+      <rect x="580" y="28" width="80" height="15"/>
+    </svg>
+  </div>
+
+  <!-- Sea -->
+  <div class="sea">
+    <div class="wave"></div>
+    <div class="wave wave2"></div>
+  </div>
+
+  <!-- Sand -->
+  <div class="sand"></div>
+
+  <!-- Beach umbrella -->
+  <div class="umbrella">
+    <svg width="80" height="90" viewBox="0 0 80 90" xmlns="http://www.w3.org/2000/svg">
+      <!-- Pole -->
+      <line x1="40" y1="25" x2="44" y2="88" stroke="#c8a46e" stroke-width="3" stroke-linecap="round"/>
+      <!-- Umbrella canopy segments -->
+      <path d="M40 25 Q20 10 5 28 Q20 22 40 25Z"  fill="#ce2b37"/>
+      <path d="M40 25 Q20 22 5 28 Q18 36 40 30Z"  fill="#fff"/>
+      <path d="M40 25 Q18 36 8 48 Q25 38 40 35Z"  fill="#009246"/>
+      <path d="M40 25 Q40 30 40 35 Q55 38 72 48 Q58 36 40 25Z" fill="#ce2b37"/>
+      <path d="M40 25 Q58 22 75 28 Q60 36 40 35Z" fill="#fff"/>
+      <path d="M40 25 Q55 10 75 28 Q60 22 40 25Z" fill="#009246"/>
+      <!-- Tip -->
+      <circle cx="40" cy="25" r="3" fill="#ffd700"/>
+    </svg>
+  </div>
+
+  <!-- Main card -->
+  <div class="card">
+    <div class="card-inner">
+      <p class="subtitle">Vakantie countdown</p>
+      <h1 class="title">Hoelang nog tot<br><span>Italië?</span> 🇮🇹</h1>
+
+      <div class="countdown" id="countdown">
+        <div class="box">
+          <div class="box-number" id="days">--</div>
+          <div class="box-label">Dagen</div>
+        </div>
+        <div class="box">
+          <div class="box-number" id="hours">--</div>
+          <div class="box-label">Uren</div>
+        </div>
+        <div class="box">
+          <div class="box-number" id="minutes">--</div>
+          <div class="box-label">Minuten</div>
+        </div>
+        <div class="box">
+          <div class="box-number" id="seconds">--</div>
+          <div class="box-label">Seconden</div>
+        </div>
+      </div>
+
+      <p class="destination">Vertrekdatum: <strong>3 juli 2026</strong></p>
+
+      <div class="progress-wrap">
+        <div class="progress-track">
+          <div class="progress-fill" id="progress" style="width:0%"></div>
+        </div>
+        <p class="progress-label" id="progress-label"></p>
+      </div>
+
+      <div class="deco" id="deco">🍕 🌊 ☀️ 🍝 🛵</div>
+    </div>
+  </div>
+
+  <!-- Floating emojis (injected by JS) -->
+
+  <script>
+    const VACATION_DATE = new Date('2026-07-03T00:00:00');
+    // Reference start: approximate date the countdown was set up
+    const START_DATE    = new Date('2026-01-01T00:00:00');
+
+    const floaters = ['🍕','🍝','🛵','🍷','🍦','🌅','🌺','🏺'];
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function tick() {
+      const now  = new Date();
+      const diff = VACATION_DATE - now;
+
+      if (diff <= 0) {
+        document.getElementById('days').textContent    = '0';
+        document.getElementById('hours').textContent   = '00';
+        document.getElementById('minutes').textContent = '00';
+        document.getElementById('seconds').textContent = '00';
+        document.getElementById('progress').style.width = '100%';
+        document.getElementById('progress-label').textContent = 'We zijn er! Buona vacanza! 🎉';
+        document.getElementById('deco').textContent = '🎉 Benvenuti in Italia! 🎉';
+        return;
+      }
+
+      const totalSec  = Math.floor(diff / 1000);
+      const days      = Math.floor(totalSec / 86400);
+      const hours     = Math.floor((totalSec % 86400) / 3600);
+      const minutes   = Math.floor((totalSec % 3600)  / 60);
+      const seconds   = totalSec % 60;
+
+      document.getElementById('days').textContent    = days;
+      document.getElementById('hours').textContent   = pad(hours);
+      document.getElementById('minutes').textContent = pad(minutes);
+      document.getElementById('seconds').textContent = pad(seconds);
+
+      // Progress bar: from START_DATE to VACATION_DATE
+      const totalSpan   = VACATION_DATE - START_DATE;
+      const elapsed     = now - START_DATE;
+      const pct         = Math.min(100, Math.max(0, (elapsed / totalSpan) * 100));
+      document.getElementById('progress').style.width = pct.toFixed(1) + '%';
+      document.getElementById('progress-label').textContent =
+        pct.toFixed(0) + '% van de weg naar Italië afgelegd!';
+    }
+
+    tick();
+    setInterval(tick, 1000);
+
+    // Spawn floating emojis occasionally
+    function spawnFloater() {
+      const el = document.createElement('div');
+      el.className = 'floater';
+      el.textContent = floaters[Math.floor(Math.random() * floaters.length)];
+      el.style.left     = Math.random() * 90 + 'vw';
+      el.style.bottom   = '0';
+      const dur = 6 + Math.random() * 8;
+      el.style.animationDuration = dur + 's';
+      el.style.fontSize = (1.2 + Math.random() * 1.4) + 'rem';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), dur * 1000);
+    }
+
+    setInterval(spawnFloater, 1800);
+    spawnFloater();
+  </script>
+</body>
+</html>
